@@ -1,0 +1,127 @@
+/* =====================================================================
+   2026 motion pass: Experience + Contact
+   Scroll-driven reveals, timeline rail, animated borders, aurora, micro-interactions.
+   Loaded after redesign-2026.css.
+   ===================================================================== */
+@property --ow26_a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+/* ---------- shared: drifting aurora blobs ---------- */
+.ow26_exp::before, .ow26_contact::after {
+  content: ""; position: absolute; width: 520px; height: 520px; border-radius: 50%; pointer-events: none; filter: blur(70px); opacity: .55; z-index: 0;
+  background: radial-gradient(circle, rgba(230, 196, 140, .55), transparent 65%); animation: ow26_drift 18s ease-in-out infinite alternate;
+}
+.ow26_exp::before { left: -180px; top: 22%; }
+.ow26_contact::after { left: -160px; bottom: -120px; }
+@keyframes ow26_drift { to { transform: translate(90px, -60px) scale(1.15); } }
+.ow26_exp .ow26_wrap, .ow26_contact .ow_container { position: relative; z-index: 1; }
+
+.ow26_quick li { transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .4s; }
+.ow26_quick li:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+
+.ow26_chead.ow_in .ow26_h2 { animation: ow26_rise .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes ow26_rise { from { opacity: 0; transform: translateY(24px); filter: blur(6px); } }
+
+/* ---------- Experience: timeline ---------- */
+.ow26_jobs { position: relative; counter-reset: ow26job; row-gap: 28px; }
+.ow26_job { counter-increment: ow26job; position: relative; z-index: 1; }
+.ow26_job_img { overflow: hidden; background-size: cover; background-position: center; }
+.ow26_job_img::after {
+  content: counter(ow26job, decimal-leading-zero); position: absolute; right: 16px; top: 8px; z-index: 1;
+  font: italic 400 64px/1 var(--f-serif); color: rgba(255, 255, 255, .85); text-shadow: 0 6px 24px rgba(21, 19, 15, .35);
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+.ow26_job:hover .ow26_job_img::after { transform: translateY(-4px) scale(1.08); }
+
+.ow26_rail { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; translate: -50% 0; border-radius: 2px; background: rgba(196, 154, 98, .22); z-index: 0; pointer-events: none; }
+.ow26_rail i { position: absolute; inset: 0 0 auto 0; height: calc(var(--p, 0) * 100%); border-radius: inherit; background: linear-gradient(180deg, #e6c48c, #a97a3a); box-shadow: 0 0 14px rgba(196, 154, 98, .8); }
+.ow26_rail i::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 14px; height: 14px; translate: -50% 0; border-radius: 50%; background: #fff; border: 3px solid #a97a3a; box-shadow: 0 0 0 6px rgba(196, 154, 98, .25); }
+@media (min-width: 1025px) { .ow26_jobs > .ow26_job:nth-of-type(even) { margin-top: 56px; } }
+@media (max-width: 1024px) { .ow26_rail { left: 14px; } }
+@media (max-width: 720px) { .ow26_rail { display: none; } }
+
+/* current role: rotating conic border */
+.ow26_job_now { border-color: transparent; }
+.ow26_job_now::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--ow26_a), transparent 0 60%, #e6c48c, #a97a3a, transparent 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: ow26_spin_a 5s linear infinite;
+}
+@keyframes ow26_spin_a { to { --ow26_a: 360deg; } }
+
+/* 3D tilt (driven by JS vars) */
+@media (hover: hover) {
+  .ow26_job.ow_in { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px)); }
+  .ow26_job.ow_in:hover { --ty: -6px; }
+}
+
+/* achievements slide in after the card reveals */
+.ow26_job .ow26_ach li { opacity: 0; translate: -12px 0; transition: opacity .6s ease, translate .6s cubic-bezier(.2, .8, .2, 1); }
+.ow26_job.ow_in .ow26_ach li { opacity: 1; translate: 0 0; }
+.ow26_job.ow_in .ow26_ach li:nth-child(1) { transition-delay: calc(var(--i, 0) * .08s + .35s); }
+.ow26_job.ow_in .ow26_ach li:nth-child(2) { transition-delay: calc(var(--i, 0) * .08s + .5s); }
+.ow26_chips_sm li { transition: transform .3s, background .3s, color .3s, border-color .3s; }
+.ow26_chips_sm li:hover { transform: translateY(-2px); background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.ow26_profiles::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgba(230, 196, 140, .12) 50%, transparent 60%); translate: -120% 0; animation: ow26_sweep 7s ease-in-out infinite; }
+@keyframes ow26_sweep { 55%, 100% { translate: 120% 0; } }
+
+/* ---------- Contact ---------- */
+.ow26_contact { overflow: clip; }
+.ow26_contact .ow_form { position: relative; isolation: isolate; transition: box-shadow .5s; }
+.ow26_contact .ow_form::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 2px; pointer-events: none; opacity: 0; transition: opacity .5s;
+  background: conic-gradient(from var(--ow26_a), rgba(230, 196, 140, .15), #e6c48c, #a97a3a, rgba(230, 196, 140, .15));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: ow26_spin_a 6s linear infinite;
+}
+.ow26_contact .ow_form:focus-within::before { opacity: 1; }
+.ow26_contact .ow_form:focus-within { box-shadow: var(--shadow-hover); }
+
+.ow26_contact .ow_field { position: relative; transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.ow26_contact .ow_field:focus-within { transform: translateY(-2px); }
+.ow26_contact .ow_field:focus-within svg { stroke: var(--ink); transform: scale(1.12); }
+.ow26_contact .ow_field svg { transition: transform .3s, stroke .3s; }
+.ow26_contact .ow_form input:focus, .ow26_contact .ow_form textarea:focus { border-color: #c49a62; box-shadow: 0 0 0 5px rgba(196, 154, 98, .18); outline: 0; }
+.ow26_contact .ow_form .invalid { animation: ow26_shake .45s; }
+@keyframes ow26_shake { 20%, 60% { translate: -5px 0; } 40%, 80% { translate: 5px 0; } }
+
+.ow26_count { position: absolute; right: 16px; bottom: 12px; font: 500 12px/1 var(--ow-font-body); color: var(--muted); pointer-events: none; font-variant-numeric: tabular-nums; }
+.ow26_count.is_max { color: #c0392b; }
+
+.ow26_contact .ow_btn_lg { position: relative; overflow: hidden; transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s, background .3s; }
+.ow26_contact .ow_btn_lg::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(230, 196, 140, .45) 50%, transparent 65%); translate: -130% 0; transition: translate .8s; }
+.ow26_contact .ow_btn_lg:hover::before { translate: 130% 0; }
+.ow26_contact .ow_btn_lg:hover { transform: translateY(-3px); box-shadow: 0 18px 32px -12px rgba(21, 19, 15, .7); }
+.ow26_contact .ow_btn_lg .ow_arrow { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.ow26_contact .ow_btn_lg:hover .ow_arrow { transform: translateX(5px); }
+.ow26_contact .ow_btn_lg.is_busy { pointer-events: none; }
+.ow26_contact .ow_btn_lg.is_busy .ow_arrow { animation: ow26_fly 1s ease-in infinite; }
+@keyframes ow26_fly { to { transform: translateX(26px); opacity: 0; } }
+.ow26_contact .ow_form_msg.ok { animation: ow26_pop .5s cubic-bezier(.2, .8, .2, 1); }
+@keyframes ow26_pop { from { opacity: 0; transform: scale(.9) translateY(8px); } }
+
+.ow26_side .ow_info li { position: relative; overflow: hidden; }
+.ow26_side .ow_info li::before { content: ""; position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity .35s; pointer-events: none; background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(230, 196, 140, .3), transparent 60%); }
+.ow26_side .ow_info li:hover::before { opacity: 1; }
+.ow26_side .ow_info li > * { position: relative; z-index: 1; }
+.ow26_side .ow_info_icon { transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.ow26_side .ow_info li:hover .ow_info_icon { transform: rotate(-8deg) scale(1.08); }
+.ow26_copy { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: #fbf7f1; font: 600 11.5px/1.4 var(--ow-font-body); color: #8a6126; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
+.ow26_copy:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.ow26_copy.is_done { background: #22a06b; border-color: #22a06b; color: #fff; }
+.ow26_copy .ow26_i { width: 13px; height: 13px; }
+
+.ow26_social_card a { transition: background .3s, color .3s, transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .3s; }
+.ow26_social_card a:hover { transform: translateY(-5px) scale(1.06); box-shadow: 0 12px 22px -10px rgba(0, 0, 0, .6); }
+
+/* scroll-driven reveal where supported (progressive enhancement) */
+@supports (animation-timeline: view()) {
+  .ow26_side .ow_info li { animation: ow26_slide_in linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  @keyframes ow26_slide_in { from { opacity: 0; translate: 40px 0; scale: .96; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ow26_exp::before, .ow26_contact::after, .ow26_profiles::after, .ow26_job_now::after { animation: none; }
+  .ow26_job.ow_in { transform: none; }
+  .ow26_job .ow26_ach li { opacity: 1; translate: 0 0; }
+}

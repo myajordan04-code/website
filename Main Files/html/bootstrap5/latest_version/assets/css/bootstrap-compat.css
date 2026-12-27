@@ -1,0 +1,16 @@
+/* Bootstrap container / row / col-* are added in the markup, but the page layout is still driven by the
+   existing custom CSS. These rules cancel Bootstrap's own gutters, max-widths and column widths so the UI stays identical. */
+.container.ow_container,
+.container.ow26_wrap { max-width: none; --bs-gutter-x: 0; }
+
+.row.ow_contact_grid,
+.row.ow_form_row,
+.row.ow26_prof_list,
+.row.ow26_steps,
+.row.ow26_jobs { --bs-gutter-x: 0; --bs-gutter-y: 0; }
+
+.row.ow_contact_grid > [class*="col-"],
+.row.ow_form_row > [class*="col-"],
+.row.ow26_prof_list > [class*="col-"],
+.row.ow26_steps > [class*="col-"],
+.row.ow26_jobs > [class*="col-"] { width: auto; max-width: none; flex: 0 1 auto; }
